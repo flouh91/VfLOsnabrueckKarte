@@ -24,11 +24,11 @@ body{background:#090C15;color:#F8FAFC;font-family:system-ui,-apple-system,sans-s
 <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
 <div class="flex items-center gap-3 min-w-0">
 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-vfl-purple to-vfl-dark border border-vfl-glow/40 p-1 flex items-center justify-center shrink-0"><img src="https://ssl.gstatic.com/onebox/media/sports/logos/optimized/EdEF_mK3_9dEtlJAOxSQJA_500x500.png" alt="VfL" class="w-full h-full object-contain" /></div>
-<div class="min-w-0"><div class="text-[11px] text-purple-300 truncate">Saison 2026/27 · 29.12.2026, 15:00 · OpenLigaDB (34 Spiele)</div><h1 class="text-lg sm:text-xl font-extrabold uppercase tracking-wide truncate">2. Bundesliga <span class="text-purple-400">Auswärtskarte</span></h1></div>
+<div class="min-w-0"><div class="text-[11px] text-purple-300 truncate">Saison 2026/27 · 29.12.2026, 15:06 · OpenLigaDB (34 Spiele)</div><h1 class="text-lg sm:text-xl font-extrabold uppercase tracking-wide truncate">2. Bundesliga <span class="text-purple-400">Auswärtskarte</span></h1></div>
 </div>
 <div class="flex items-center gap-1.5">
-<button onclick="toggleLayer('lines')" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-semibold text-slate-200">Linien</button>
-<button onclick="toggleLayer('rings')" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-semibold text-slate-200">Ringe</button>
+<button id="btnLines" aria-pressed="true" onclick="toggleLayer('lines')" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors">Linien</button>
+<button id="btnRings" aria-pressed="true" onclick="toggleLayer('rings')" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors">Ringe</button>
 <button onclick="resetZoom()" class="px-2.5 py-1.5 rounded-xl bg-vfl-purple/30 border border-vfl-glow/40 text-xs font-semibold text-purple-100">Reset</button>
 </div>
 </div>
@@ -103,7 +103,7 @@ async function initMap() {
     img.node().addEventListener("error", function(){ this.setAttribute("href", fallbackLogo(c)); });
     mg.append("text").attr("x", bx).attr("y", by + r + 16).attr("text-anchor", "middle").attr("fill", "#E2E8F0").attr("font-size", "11px").attr("font-weight", "700").text(c.isHome ? "0 km" : c.distanceKm + " km");
   });
-  renderSelectedClubCard(); renderClubList();
+  updateLayerButtons(); renderSelectedClubCard(); renderClubList();
 }
 function selectClub(id) { state.selectedClubId = id; renderSelectedClubCard(); renderClubList(); }
 function renderSelectedClubCard() {
@@ -116,9 +116,20 @@ function renderClubList() {
   const list = [...clubsData].sort((a,b) => mode === "dist-desc" ? b.distanceKm - a.distanceKm : mode === "alpha" ? a.name.localeCompare(b.name, "de") : a.distanceKm - b.distanceKm);
   document.getElementById("clubListContainer").innerHTML = list.map(c => "<button onclick=\"selectClub('" + c.id + "');if(window.innerWidth<1024)setMobileTab('map')\" class=\"w-full text-left px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-slate-800/70 " + (c.id === state.selectedClubId ? "bg-vfl-purple/30 border-l-4 border-l-purple-400" : "") + "\"><div class=\"flex items-center gap-3 min-w-0\"><div class=\"w-9 h-9 rounded-full bg-white p-1 flex items-center justify-center shrink-0\"><img src=\"" + c.logo + "\" alt=\"" + c.name + "\" class=\"w-full h-full object-contain\" onerror=\"this.src=fallbackLogo(clubsData.find(x=>x.id==='" + c.id + "'))\" /></div><div class=\"min-w-0\"><div class=\"text-sm font-bold truncate\">" + c.name + "</div><div class=\"text-xs text-slate-400 truncate\">" + c.stadium + " · " + c.city + "</div></div></div><div class=\"text-xs font-extrabold text-purple-200 shrink-0\">" + c.distanceKm + " km</div></button>").join("");
 }
+function updateLayerButtons() {
+  const setStyle = (id, active) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.setAttribute("aria-pressed", String(active));
+    el.className = "px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-colors " + (active ? "bg-vfl-purple/45 border-vfl-glow text-white" : "bg-slate-900/70 border-slate-800 text-slate-400");
+  };
+  setStyle("btnLines", state.showLines);
+  setStyle("btnRings", state.showRings);
+}
 function toggleLayer(layer) {
   if (layer === "lines") { state.showLines = !state.showLines; d3.select("#linesLayer").style("display", state.showLines ? null : "none"); }
   if (layer === "rings") { state.showRings = !state.showRings; d3.select("#ringsLayer").style("display", state.showRings ? null : "none"); }
+  updateLayerButtons();
 }
 window.addEventListener("DOMContentLoaded", initMap);
 </script>
