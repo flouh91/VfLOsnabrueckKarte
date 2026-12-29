@@ -1,0 +1,11 @@
+{
+  "name": "VfL Auswärtskarte",
+  "short_name": "VfL Karte",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090C15",
+  "theme_color": "#5C2D91",
+  "icons": [
+    { "src": "./vfl-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
